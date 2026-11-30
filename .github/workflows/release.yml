@@ -47,6 +47,18 @@ jobs:
 
       - run: npm install
 
+      # If the updater signing secrets aren't set, still build the installers,
+      # just without auto-update files (so the build never fails over it).
+      - name: Check updater signing key
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "NOSIGN_ARGS=--config src-tauri/tauri.nosign.conf.json" >> "$GITHUB_ENV"
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY secret is not set - building without auto-update files."
+          fi
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -69,7 +81,7 @@ jobs:
             - **Linux:** `.AppImage` or `.deb`
           releaseDraft: false
           prerelease: false
-          args: ${{ matrix.args }}
+          args: ${{ matrix.args }} ${{ env.NOSIGN_ARGS }}
 
       - name: Attach portable Windows .exe
         if: matrix.platform == 'windows-latest'
