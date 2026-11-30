@@ -54,11 +54,26 @@ jobs:
           tagName: v__VERSION__
           releaseName: 'Roll20 Shell v__VERSION__'
           releaseBody: |
-            Download the installer for your computer:
-            - **Windows:** `.msi` or `-setup.exe`
+            ## Windows (easiest)
+            Download **`Roll20_x.y.z_x64-setup.exe`**, double-click it, done.
+            It installs without admin rights and adds Start-menu + desktop shortcuts.
+            Or grab **`Roll20-Portable.exe`** to run with no install at all.
+            If Windows says "Windows protected your PC", click **More info → Run anyway**.
+
+            ## Other systems
             - **Mac (Apple Silicon / M-series):** `aarch64.dmg`
             - **Mac (Intel):** `x64.dmg`
             - **Linux:** `.AppImage` or `.deb`
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
+
+      - name: Attach portable Windows .exe
+        if: matrix.platform == 'windows-latest'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          cp src-tauri/target/release/roll20-shell.exe Roll20-Portable.exe
+          gh release upload "v$VERSION" Roll20-Portable.exe --clobber
