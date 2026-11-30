@@ -25,9 +25,12 @@ Grab the installer for your OS from the **Releases** page of this repo.
 - macOS may say the app "is damaged": after dragging it to Applications, run
   `xattr -cr /Applications/Roll20.app` once in Terminal.
 
-## Making a new release
-Bump `version` in `src-tauri/tauri.conf.json`, commit, then push a tag:
+## Auto-updates
+Once installed, the app checks for a new release every time it opens and asks
+**Update now / Later**. You never need to reinstall by hand.
 
-    git tag v0.2.0 && git push origin v0.2.0
+## Making a new release
+Bump `version` in `src-tauri/tauri.conf.json` (and `Cargo.toml`, `package.json`), push to `main`,
+then run **Actions → Build installers → Run workflow** (or push a tag like `v0.2.0`).
 
 GitHub Actions builds Windows, macOS and Linux installers and attaches them to a release.

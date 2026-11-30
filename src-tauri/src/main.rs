@@ -1,6 +1,8 @@
 // Hide the extra console window on Windows release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod updater;
+
 use tauri::{WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 
@@ -15,6 +17,9 @@ fn is_roll20(host: &str) -> bool {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_process::init())
         // Remembers window size/position/maximized between launches.
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .setup(|app| {
@@ -38,6 +43,7 @@ fn main() {
                 }
             })
             .build()?;
+            updater::spawn_check(app.handle().clone());
             Ok(())
         })
         .run(tauri::generate_context!())
