@@ -14,6 +14,21 @@ fn is_roll20(host: &str) -> bool {
     host == "roll20.net" || host.ends_with(".roll20.net")
 }
 
+/// Sign-in providers Roll20 can hand off to. These must stay in the app
+/// window, otherwise the login finishes in the external browser and the
+/// app never gets the session cookie.
+fn is_login_provider(host: &str) -> bool {
+    const HOSTS: &[&str] = &[
+        "accounts.google.com",
+        "appleid.apple.com",
+        "www.facebook.com",
+        "m.facebook.com",
+        "discord.com",
+        "challenges.cloudflare.com",
+    ];
+    HOSTS.contains(&host)
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -34,7 +49,7 @@ fn main() {
             .min_inner_size(900.0, 600.0)
             .on_navigation(move |url| {
                 match url.host_str() {
-                    Some(h) if is_roll20(h) => true,
+                    Some(h) if is_roll20(h) || is_login_provider(h) => true,
                     _ if url.scheme() == "about" || url.scheme() == "blob" => true,
                     _ => {
                         let _ = handle.opener().open_url(url.as_str(), None::<&str>);
